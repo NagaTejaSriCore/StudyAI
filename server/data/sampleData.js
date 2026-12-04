@@ -1,4 +1,4 @@
-// Student data
+
 const student = {
     id: 1,
     name: "Alice",
@@ -7,7 +7,6 @@ const student = {
     createdAt: new Date()
 };
 
-// Tasks data
 const tasks = [
     {
         id: 1,
@@ -51,61 +50,15 @@ const tasks = [
     }
 ];
 
-// Function to filter tasks based on status
-function getTasksByStatus(tasks, status) {
+// Freeze initial sample data
+const sampleData = Object.freeze({
+    student: Object.freeze({
+        ...student,
+        enrolledSubjects: Object.freeze([...student.enrolledSubjects])
+    }),
+    tasks: Object.freeze(
+        tasks.map(task => Object.freeze({ ...task }))
+    )
+});
 
-    const filteredTasks = tasks.filter(function(task) {
-
-        return task.status === status;
-
-    });
-
-    return filteredTasks;
-}
-
-// Function to generate student summary
-function getStudentSummary(student, tasks) {
-
-    const totalTasks = tasks.length;
-
-    const pending = getTasksByStatus(tasks, "pending").length;
-
-    const completed = getTasksByStatus(tasks, "completed").length;
-
-    const inProgress = getTasksByStatus(tasks, "in-progress").length;
-
-    // Convert enrolled subjects array into a string
-    const subjects = student.enrolledSubjects.join(", ");
-
-    // Return formatted student summary
-    return `Student: ${student.name} (${student.email})
-Enrolled in: ${subjects}
-Total Tasks: ${totalTasks} | Pending: ${pending} | Completed: ${completed} | In-Progress: ${inProgress}`;
-}
-
-// Function to get overdue tasks
-function getOverdueTasks(tasks) {
-
-    const today = new Date();
-
-    const overdueTasks = tasks.filter(function(task) {
-
-        const dueDate = new Date(task.dueDate);
-
-        return dueDate < today && task.status !== "completed";
-
-    });
-
-    return overdueTasks;
-}
-// Testing getTasksByStatus()
-console.log("Pending Tasks:");
-console.log(getTasksByStatus(tasks, "pending"));
-
-// Testing getStudentSummary()
-console.log("\nStudent Summary:");
-console.log(getStudentSummary(student, tasks));
-
-// Testing getOverdueTasks()
-console.log("\nOverdue Tasks:");
-console.log(getOverdueTasks(tasks));
+module.exports = sampleData;
