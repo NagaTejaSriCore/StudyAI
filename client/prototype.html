@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyAI - Task Manager</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            padding: 40px 20px;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            margin-bottom: 25px;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 15px;
+            min-width: 0;
+        }
+
+        #task-input {
+            flex: 1;
+        }
+
+        #search-input {
+            width: 100%;
+            margin-bottom: 18px;
+        }
+
+        button {
+            border: none;
+            padding: 11px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .add-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .complete-btn {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .completed .task-title {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        #status {
+            color: #6b7280;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            color: #dc2626 !important;
+        }
+
+        .empty {
+            color: #6b7280;
+            padding: 15px 0;
+        }
+
+        @media (max-width: 480px) {
+            .task-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .task-actions {
+                width: 100%;
+            }
+
+            form {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <h1>StudyAI Tasks</h1>
+        <p class="subtitle">Manage your daily learning activities.</p>
+
+        <!-- Add Task Form -->
+        <form id="task-form">
+            <input
+                type="text"
+                id="task-input"
+                name="title"
+                placeholder="Enter a new task..."
+                required
+                maxlength="100"
+            >
+
+            <button type="submit" class="add-btn">
+                Add Task
+            </button>
+        </form>
+
+        <!-- Search Tasks -->
+        <input
+            type="search"
+            id="search-input"
+            placeholder="Search tasks..."
+        >
+
+        <!-- Loading and Error Messages -->
+        <p id="status" role="status" aria-live="polite">
+            Loading tasks...
+        </p>
+
+        <!-- Task List -->
+        <ul id="task-list" class="task-list"></ul>
+
+    </main>
+
+    <script type="module">
+
+        // 1. Mock task data
+        const mockTasks = [
+            {
+                id: 1,
+                title: "Learn JavaScript DOM",
+                completed: false
+            },
+            {
+                id: 2,
+                title: "Understand Event Delegation",
+                completed: true
+            },
+            {
+                id: 3,
+                title: "Practice Fetch API",
+                completed: false
+            }
+        ];
+
+        // 2. Select HTML elements
+        const taskForm = document.querySelector("#task-form");
+        const taskInput = document.querySelector("#task-input");
+        const searchInput = document.querySelector("#search-input");
+        const taskList = document.querySelector("#task-list");
+        const status = document.querySelector("#status");
+
+        // 3. Store tasks
+        let tasks = [];
+
+        // 4. Display tasks
+        function renderTasks() {
+
+            const searchValue = searchInput.value
+                .trim()
+                .toLowerCase();
+
+            const filteredTasks = tasks.filter(task =>
+                task.title.toLowerCase().includes(searchValue)
+            );
+
+            taskList.replaceChildren();
+
+            if (filteredTasks.length === 0) {
+                const emptyMessage = document.createElement("li");
+                emptyMessage.className = "empty";
+                emptyMessage.textContent = tasks.length === 0
+                    ? "No tasks available. Add your first task!"
+                    : "No matching tasks found.";
+
+                taskList.appendChild(emptyMessage);
+                return;
+            }
+
+            filteredTasks.forEach(task => {
+
+                const li = document.createElement("li");
+                li.className = "task-item";
+
+                if (task.completed) {
+                    li.classList.add("completed");
+                }
+
+                li.dataset.taskId = task.id;
+
+                const title = document.createElement("span");
+                title.className = "task-title";
+                title.textContent = task.title;
+
+                const actions = document.createElement("div");
+                actions.className = "task-actions";
+
+                const completeButton = document.createElement("button");
+                completeButton.className = "complete-btn";
+                completeButton.dataset.action = "complete";
+                completeButton.textContent = task.completed
+                    ? "Undo"
+                    : "Complete";
+
+                const deleteButton = document.createElement("button");
+                deleteButton.className = "delete-btn";
+                deleteButton.dataset.action = "delete";
+                deleteButton.textContent = "Delete";
+
+                actions.append(completeButton, deleteButton);
+                li.append(title, actions);
+
+                taskList.appendChild(li);
+            });
+        }
+
+        // 5. Load mock tasks with loading and error handling
+        async function loadTasks() {
+
+            status.textContent = "Loading tasks...";
+            status.classList.remove("error");
+
+            taskList.replaceChildren();
+
+            try {
+                // Simulate asynchronous data loading
+                await new Promise(resolve => setTimeout(resolve, 500));
+
+                tasks = [...mockTasks];
+
+                renderTasks();
+
+                status.textContent = `Loaded ${tasks.length} tasks.`;
+
+            } catch (error) {
+
+                status.textContent = "Failed to load tasks: " + error.message;
+                status.classList.add("error");
+
+                const retryButton = document.createElement("button");
+                retryButton.textContent = "Retry";
+                retryButton.addEventListener("click", loadTasks);
+
+                status.appendChild(retryButton);
+            }
+        }
+
+        // 6. Add a new task
+        taskForm.addEventListener("submit", (event) => {
+
+            event.preventDefault();
+
+            const title = taskInput.value.trim();
+
+            if (!title) return;
+
+            const newTask = {
+                id: Date.now(),
+                title: title,
+                completed: false
+            };
+
+            tasks.push(newTask);
+
+            taskInput.value = "";
+
+            renderTasks();
+
+            status.textContent = "Task added successfully.";
+        });
+
+        // 7. Event Delegation for all task actions
+        taskList.addEventListener("click", (event) => {
+
+            const button = event.target.closest("button[data-action]");
+
+            if (!button || !taskList.contains(button)) return;
+
+            const taskItem = button.closest("[data-task-id]");
+
+            if (!taskItem) return;
+
+            const taskId = Number(taskItem.dataset.taskId);
+
+            // Complete or undo a task
+            if (button.dataset.action === "complete") {
+
+                tasks = tasks.map(task =>
+                    task.id === taskId
+                        ? { ...task, completed: !task.completed }
+                        : task
+                );
+
+                status.textContent = "Task status updated.";
+            }
+
+            // Delete a task
+            else if (button.dataset.action === "delete") {
+
+                tasks = tasks.filter(task => task.id !== taskId);
+
+                status.textContent = "Task deleted successfully.";
+            }
+
+            renderTasks();
+        });
+
+        // 8. Real-time search
+        searchInput.addEventListener("input", () => {
+            renderTasks();
+        });
+
+        // 9. Start application
+        loadTasks();
+
+    </script>
+
+</body>
+</html>
