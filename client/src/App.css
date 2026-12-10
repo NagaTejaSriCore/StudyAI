@@ -165,3 +165,121 @@
 .header nav a:hover {
   text-decoration: underline;
 }
+
+/* Day 8 - Home Page */
+
+.home-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 30px;
+  background-color: #f4f4f4;
+}
+
+.home-page h1 {
+  font-size: 42px;
+  margin-bottom: 15px;
+  color: #222;
+}
+
+.home-page p {
+  font-size: 18px;
+  margin-bottom: 25px;
+  color: #555;
+}
+
+.home-page button,
+.login-page button,
+.register-page button,
+.dashboard-page button {
+  padding: 10px 20px;
+  margin: 8px;
+  border: none;
+  border-radius: 6px;
+  background-color: #333;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.home-page button:hover,
+.login-page button:hover,
+.register-page button:hover,
+.dashboard-page button:hover {
+  background-color: #555;
+}
+
+/* Login and Register Pages */
+
+.login-page,
+.register-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  background-color: #f4f4f4;
+}
+
+.login-page h2,
+.register-page h2 {
+  margin-bottom: 25px;
+  color: #222;
+}
+
+.login-page form,
+.register-page form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+  max-width: 350px;
+}
+
+.login-page input,
+.register-page input {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.login-page a,
+.register-page a,
+.home-page a {
+  color: #333;
+}
+
+/* Dashboard and Task Detail */
+
+.dashboard-page,
+.task-detail-page {
+  min-height: 100vh;
+  padding: 30px;
+  background-color: #f4f4f4;
+}
+
+.dashboard-page h1,
+.task-detail-page h1 {
+  margin-bottom: 20px;
+  color: #222;
+}
+
+.dashboard-page .task-card,
+.task-detail-page .task-card {
+  background-color: white;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.dashboard-page select {
+  padding: 10px;
+  margin: 15px 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}

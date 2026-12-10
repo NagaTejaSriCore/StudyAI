@@ -1,97 +1,52 @@
 
-import { useState, useEffect, useCallback } from "react";
-import Header from "./components/Header";
-import TaskList from "./components/TaskList";
-import AddTaskForm from "./components/AddTaskForm";
-import SearchBar from "./components/SearchBar";
-import FilterTabs from "./components/FilterTabs";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import { AuthProvider } from "./context/AuthContext";
+import { TaskProvider } from "./context/TaskContext";
+
+import ProtectedRoute from "./components/ProtectedRoute";
+
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
+import TaskDetail from "./pages/TaskDetail";
+
 import "./App.css";
 
 function App() {
-  const [tasks, setTasks] = useState([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState("All");
-
-  // Load tasks from localStorage when the app first mounts
-  useEffect(() => {
-    try {
-      const savedTasks = localStorage.getItem("tasks");
-
-      if (savedTasks) {
-        const parsedTasks = JSON.parse(savedTasks);
-
-        if (Array.isArray(parsedTasks)) {
-          setTasks(parsedTasks);
-        }
-      }
-    } catch (error) {
-      console.error("Error loading tasks:", error);
-    } finally {
-      setIsLoaded(true);
-    }
-  }, []);
-
-  // Save tasks whenever they change
-  useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem("tasks", JSON.stringify(tasks));
-    }
-  }, [tasks, isLoaded]);
-
-  function addTask(newTask) {
-    setTasks((previousTasks) => [...previousTasks, newTask]);
-  }
-
-  function updateTask(updatedTask) {
-    setTasks((previousTasks) =>
-      previousTasks.map((task) =>
-        task.id === updatedTask.id ? updatedTask : task
-      )
-    );
-  }
-
-  const handleSearch = useCallback((term) => {
-    setSearchQuery(term);
-  }, []);
-
-  const filteredTasks = tasks.filter((task) => {
-    const matchesSearch =
-      task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      task.subject.toLowerCase().includes(searchQuery.toLowerCase());
-
-    const matchesStatus =
-      activeFilter === "All" || task.status === activeFilter;
-
-    return matchesSearch && matchesStatus;
-  });
-
   return (
-    <div className="app">
-      <Header />
+    <AuthProvider>
+      <TaskProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Home />} />
 
-      <main className="container">
-        <section className="welcome-section">
-          <h2>Welcome to StudyAI</h2>
-          <p>Manage your study tasks and stay productive!</p>
-          <p>Total Tasks: {tasks.length}</p>
-        </section>
+            <Route path="/login" element={<Login />} />
 
-        <AddTaskForm onAddTask={addTask} />
+            <Route path="/register" element={<Register />} />
 
-        <SearchBar onSearch={handleSearch} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
 
-        <FilterTabs
-          activeFilter={activeFilter}
-          onFilterChange={setActiveFilter}
-        />
-
-        <TaskList
-  tasks={filteredTasks}
-  onUpdateTask={updateTask}
-/>
-      </main>
-    </div>
+            <Route
+              path="/tasks/:id"
+              element={
+                <ProtectedRoute>
+                  <TaskDetail />
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </BrowserRouter>
+      </TaskProvider>
+    </AuthProvider>
   );
 }
 
