@@ -5,19 +5,37 @@ function AddTaskForm({ onAddTask }) {
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
   const [priority, setPriority] = useState("Medium");
+  const [errors, setErrors] = useState({});
+
+  function validateForm() {
+    const newErrors = {};
+
+    if (!title.trim()) {
+      newErrors.title = "Title is required";
+    } else if (title.trim().length > 100) {
+      newErrors.title = "Title cannot exceed 100 characters";
+    }
+
+    if (!subject.trim()) {
+      newErrors.subject = "Subject is required";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  }
 
   function handleSubmit(e) {
     e.preventDefault();
 
-    if (!title.trim() || !subject.trim()) {
-      alert("Please fill in all fields");
+    if (!validateForm()) {
       return;
     }
 
     const newTask = {
       id: Date.now(),
-      title: title,
-      subject: subject,
+      title: title.trim(),
+      subject: subject.trim(),
       priority: priority,
       status: "Pending",
     };
@@ -27,25 +45,51 @@ function AddTaskForm({ onAddTask }) {
     setTitle("");
     setSubject("");
     setPriority("Medium");
+    setErrors({});
   }
 
   return (
     <form onSubmit={handleSubmit} className="add-task-form">
       <h2>Add New Task</h2>
 
-      <input
-        type="text"
-        placeholder="Enter task title"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
+      <div>
+        <input
+          type="text"
+          placeholder="Enter task title"
+          value={title}
+          maxLength={101}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            setErrors((prev) => ({
+              ...prev,
+              title: "",
+            }));
+          }}
+        />
 
-      <input
-        type="text"
-        placeholder="Enter subject"
-        value={subject}
-        onChange={(e) => setSubject(e.target.value)}
-      />
+        {errors.title && (
+          <p className="error-message">{errors.title}</p>
+        )}
+      </div>
+
+      <div>
+        <input
+          type="text"
+          placeholder="Enter subject"
+          value={subject}
+          onChange={(e) => {
+            setSubject(e.target.value);
+            setErrors((prev) => ({
+              ...prev,
+              subject: "",
+            }));
+          }}
+        />
+
+        {errors.subject && (
+          <p className="error-message">{errors.subject}</p>
+        )}
+      </div>
 
       <select
         value={priority}

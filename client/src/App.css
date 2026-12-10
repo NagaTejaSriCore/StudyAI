@@ -1,15 +1,155 @@
 
 .app {
   min-height: 100vh;
+  background-color: #f4f4f4;
 }
 
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 25px;
+}
+
+.welcome-section {
+  margin-bottom: 25px;
+}
+
+.welcome-section h2 {
+  margin-bottom: 10px;
+}
+
+.welcome-section p {
+  margin-bottom: 8px;
+}
+
+.add-task-form {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.add-task-form input,
+.add-task-form select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.add-task-form button {
+  padding: 11px;
+  background: #333;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.error-message {
+  color: red;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.search-bar {
+  margin: 20px 0;
+}
+
+.search-bar input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+
+.filter-tabs button {
+  padding: 9px 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  cursor: pointer;
+  background: white;
+}
+
+.filter-tabs button.active-filter {
+  background: #333;
+  color: white;
+}
+
+.task-list {
+  margin-top: 25px;
+}
+
+.task-list h2 {
+  margin-bottom: 15px;
+}
+
+.task-card {
+  background: white;
+  padding: 18px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  border: 1px solid #ddd;
+}
+
+.task-card h3 {
+  margin-bottom: 10px;
+}
+
+.task-card p {
+  margin: 8px 0;
+}
+
+.priority-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  color: white;
+  border-radius: 5px;
+  font-size: 12px;
+  margin: 8px 0;
+}
+
+.task-card button {
+  padding: 8px 14px;
+  background: #333;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 15px;
+  }
+
+  .filter-tabs {
+    gap: 6px;
+  }
+}
 .header {
   background-color: #222;
   color: white;
-  padding: 20px 40px;
+  padding: 20px 30px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.header h1 {
+  font-size: 26px;
 }
 
 .header nav {
@@ -17,74 +157,11 @@
   gap: 20px;
 }
 
-.header a {
+.header nav a {
   color: white;
   text-decoration: none;
 }
 
-.container {
-  max-width: 1000px;
-  margin: 30px auto;
-  padding: 20px;
-}
-
-.welcome-section {
-  margin-bottom: 30px;
-}
-
-.add-task-form {
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  margin-bottom: 30px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.add-task-form input,
-.add-task-form select,
-.add-task-form button {
-  padding: 12px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-}
-
-.add-task-form button {
-  background: #222;
-  color: white;
-  cursor: pointer;
-}
-
-.task-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
-}
-
-.task-card {
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  border: 1px solid #ddd;
-}
-
-.priority-badge {
-  display: inline-block;
-  color: white;
-  padding: 5px 10px;
-  border-radius: 5px;
-  font-size: 12px;
-}
-
-@media (max-width: 600px) {
-  .header {
-    padding: 15px;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .container {
-    padding: 15px;
-  }
+.header nav a:hover {
+  text-decoration: underline;
 }
