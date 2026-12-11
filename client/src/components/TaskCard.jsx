@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useState, memo } from "react";
+import { Link } from "react-router-dom";
 import EditTaskForm from "./EditTaskForm";
 
 function TaskCard({ task, onUpdateTask }) {
@@ -58,8 +59,12 @@ function TaskCard({ task, onUpdateTask }) {
       <button onClick={() => setIsEditing(true)}>
         Edit Task
       </button>
+
+      <Link to={`/tasks/${task.id}`}>
+        View Details
+      </Link>
     </div>
   );
 }
 
-export default TaskCard;
+export default memo(TaskCard);
