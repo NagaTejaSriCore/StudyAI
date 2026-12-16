@@ -4,8 +4,12 @@ const router = express.Router();
 
 const taskController = require("../controllers/taskController");
 const validateTask = require("../middleware/validateTask");
+const protect = require("../middleware/auth");
 
-// GET all tasks (supports filters and sorting)
+// All task routes require authentication
+router.use(protect);
+
+// GET all tasks
 router.get("/", taskController.getAllTasks);
 
 // GET one task by ID

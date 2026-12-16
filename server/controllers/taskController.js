@@ -6,12 +6,15 @@ const getAllTasks = async (req, res, next) => {
     try {
         const { status, priority, sortBy, order } = req.query;
 
-        const tasks = await taskService.getAllTasks({
-            status,
-            priority,
-            sortBy,
-            order
-        });
+        const tasks = await taskService.getAllTasks(
+            {
+                status,
+                priority,
+                sortBy,
+                order
+            },
+            req.user.id
+        );
 
         res.status(200).json({
             success: true,
@@ -26,7 +29,10 @@ const getAllTasks = async (req, res, next) => {
 // GET /api/tasks/:id
 const getTaskById = async (req, res, next) => {
     try {
-        const task = await taskService.getTaskById(req.params.id);
+        const task = await taskService.getTaskById(
+            req.params.id,
+            req.user.id
+        );
 
         res.status(200).json({
             success: true,
@@ -40,7 +46,10 @@ const getTaskById = async (req, res, next) => {
 // POST /api/tasks
 const createTask = async (req, res, next) => {
     try {
-        const task = await taskService.createTask(req.body);
+        const task = await taskService.createTask(
+            req.body,
+            req.user.id
+        );
 
         res.status(201).json({
             success: true,
@@ -57,7 +66,8 @@ const updateTask = async (req, res, next) => {
     try {
         const task = await taskService.updateTask(
             req.params.id,
-            req.body
+            req.body,
+            req.user.id
         );
 
         res.status(200).json({
@@ -73,7 +83,10 @@ const updateTask = async (req, res, next) => {
 // DELETE /api/tasks/:id
 const deleteTask = async (req, res, next) => {
     try {
-        await taskService.deleteTask(req.params.id);
+        await taskService.deleteTask(
+            req.params.id,
+            req.user.id
+        );
 
         res.status(200).json({
             success: true,

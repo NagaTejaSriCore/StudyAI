@@ -1,4 +1,4 @@
-
+const authRoutes = require("./routes/authRoutes");
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -16,6 +16,7 @@ app.use(express.json());
 // Custom request logger
 app.use(logger);
 
+
 // Health check
 app.get("/api/health", (req, res) => {
     res.status(200).json({
@@ -23,6 +24,8 @@ app.get("/api/health", (req, res) => {
         message: "StudyAI server is running successfully"
     });
 });
+// Authentication API routes
+app.use("/api/auth", authRoutes);
 
 // Task API routes
 app.use("/api/tasks", taskRoutes);

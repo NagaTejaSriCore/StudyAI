@@ -3,10 +3,10 @@ const { createDatabase } = require("../data/database");
 const sampleData = require("../data/sampleData");
 
 const db = createDatabase(sampleData);
+
 // Simulate a network or database delay
 const simulateDelay = () => {
     const delay = Math.floor(Math.random() * 301) + 200;
-
     return new Promise(resolve => setTimeout(resolve, delay));
 };
 
@@ -28,20 +28,31 @@ const fetchWithTimeout = async (promise, timeout = 5000) => {
     }
 };
 
-// Get all tasks with filters and sorting
-const getAllTasks = (filters = {}) => {
-    return db.getAllTasks(filters);
+// Get all tasks belonging to the authenticated user
+const getAllTasks = (filters = {}, userId) => {
+    if (userId === undefined || userId === null) {
+        throw new Error("Authenticated user ID is required");
+    }
+
+    return db.getAllTasks({
+        ...filters,
+        userId
+    });
 };
 
-// Get a task by ID
-const getTaskById = async (id) => {
+// Get a task by ID, checking ownership
+const getTaskById = async (id, userId) => {
     if (id === undefined || id === null) {
         throw new Error("Task ID is required");
     }
 
+    if (userId === undefined || userId === null) {
+        throw new Error("Authenticated user ID is required");
+    }
+
     await simulateDelay();
 
-    const task = db.getTask(Number(id));
+    const task = db.getTask(Number(id), userId);
 
     if (!task) {
         throw new Error("Task not found");
@@ -49,8 +60,13 @@ const getTaskById = async (id) => {
 
     return task;
 };
-// Create a task
-const createTask = async (taskData = {}) => {
+
+// Create a task for the authenticated user
+const createTask = async (taskData = {}, userId) => {
+    if (userId === undefined || userId === null) {
+        throw new Error("Authenticated user ID is required");
+    }
+
     const {
         title,
         subject,
@@ -74,25 +90,32 @@ const createTask = async (taskData = {}) => {
     if (!["pending", "completed", "in-progress"].includes(status)) {
         throw new Error("Status must be pending, completed, or in-progress");
     }
+
     await simulateDelay();
+
     return db.addTask({
         title: title.trim(),
         subject: subject.trim(),
         priority,
         status,
-        dueDate
+        dueDate,
+        userId
     });
 };
 
-// Update a task
-const updateTask = async (id, updates = {}) => {
+// Update a task only if it belongs to the authenticated user
+const updateTask = async (id, updates = {}, userId) => {
     const taskId = Number(id);
 
     if (!Number.isInteger(taskId) || taskId <= 0) {
         throw new Error("Invalid task ID");
     }
 
-    const existingTask = db.getTask(taskId);
+    if (userId === undefined || userId === null) {
+        throw new Error("Authenticated user ID is required");
+    }
+
+    const existingTask = db.getTask(taskId, userId);
 
     if (!existingTask) {
         throw new Error("Task not found");
@@ -124,28 +147,36 @@ const updateTask = async (id, updates = {}) => {
         updatedData.subject = updatedData.subject.trim();
     }
 
-    if (updatedData.status !== undefined &&
-        !["pending", "completed", "in-progress"].includes(updatedData.status)) {
+    if (
+        updatedData.status !== undefined &&
+        !["pending", "completed", "in-progress"].includes(updatedData.status)
+    ) {
         throw new Error("Invalid task status");
     }
 
-    if (updatedData.priority !== undefined &&
-        !["high", "medium", "low"].includes(updatedData.priority)) {
+    if (
+        updatedData.priority !== undefined &&
+        !["high", "medium", "low"].includes(updatedData.priority)
+    ) {
         throw new Error("Invalid task priority");
     }
 
-    return db.updateTask(taskId, updatedData);
+    return db.updateTask(taskId, updatedData, userId);
 };
 
-// Delete a task
-const deleteTask = async (id) => {
+// Delete a task only if it belongs to the authenticated user
+const deleteTask = async (id, userId) => {
     const taskId = Number(id);
 
     if (!Number.isInteger(taskId) || taskId <= 0) {
         throw new Error("Invalid task ID");
     }
 
-    const deleted = db.deleteTask(taskId);
+    if (userId === undefined || userId === null) {
+        throw new Error("Authenticated user ID is required");
+    }
+
+    const deleted = db.deleteTask(taskId, userId);
 
     if (!deleted) {
         throw new Error("Task not found");

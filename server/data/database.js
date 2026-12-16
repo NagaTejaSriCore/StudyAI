@@ -15,11 +15,12 @@ const createDatabase = (initialData = {}) => {
         subject,
         priority = "medium",
         status = "pending",
-        dueDate = null
+        dueDate = null,
+        userId
     } = {}) => {
 
-        if (!title || !subject) {
-            console.log("Title and subject are required");
+        if (!title || !subject || userId === undefined || userId === null) {
+            console.log("Title, subject, and user ID are required");
             return null;
         }
 
@@ -29,7 +30,8 @@ const createDatabase = (initialData = {}) => {
             subject,
             priority,
             status,
-            dueDate
+            dueDate,
+            userId
         };
 
         tasks = [...tasks, newTask];
@@ -37,53 +39,62 @@ const createDatabase = (initialData = {}) => {
         return { ...newTask };
     };
 
-    // Get a task by ID
-    const getTask = (id) => {
+    // Get a task only if it belongs to the user
+    const getTask = (id, userId) => {
 
-        const task = tasks.find(task => task.id === id);
+        const task = tasks.find(
+            task => task.id === id && task.userId === userId
+        );
 
         return task ? { ...task } : null;
     };
 
-    // Update an existing task
-    const updateTask = (id, updates = {}) => {
+    // Update a task only if it belongs to the user
+    const updateTask = (id, updates = {}, userId) => {
 
-        let taskFound = false;
+        const existingTask = tasks.find(
+            task => task.id === id && task.userId === userId
+        );
+
+        if (!existingTask) {
+            return null;
+        }
 
         tasks = tasks.map(task => {
 
-            if (task.id === id) {
-
-                taskFound = true;
+            if (task.id === id && task.userId === userId) {
 
                 return {
                     ...task,
                     ...updates,
-                    id: task.id
+                    id: task.id,
+                    userId: task.userId
                 };
             }
 
             return task;
         });
 
-        if (!taskFound) {
-            console.log("Task not found");
-            return null;
-        }
-
-        return getTask(id);
+        return getTask(id, userId);
     };
 
+    // Get tasks belonging to a specific user
     const getAllTasks = ({
         status,
         priority,
         subject,
         sortBy,
         order = "asc",
-        limit
+        limit,
+        userId
     } = {}) => {
 
         let result = [...tasks];
+
+        // Filter by authenticated user
+        if (userId !== undefined && userId !== null) {
+            result = result.filter(task => task.userId === userId);
+        }
 
         // Filter tasks by status
         if (status) {
@@ -137,42 +148,46 @@ const createDatabase = (initialData = {}) => {
         return result.map(task => ({ ...task }));
     };
 
+    // Delete a task only if it belongs to the user
+    const deleteTask = (id, userId) => {
 
-    const deleteTask = (id) => {
-
-        const taskExists = tasks.some(task => task.id === id);
+        const taskExists = tasks.some(
+            task => task.id === id && task.userId === userId
+        );
 
         if (!taskExists) {
-            console.log("Task not found");
             return false;
         }
 
-        tasks = tasks.filter(task => task.id !== id);
+        tasks = tasks.filter(
+            task => !(task.id === id && task.userId === userId)
+        );
 
         return true;
     };
 
+    // Calculate task statistics
+    const getStats = (userId) => {
 
-    const getStats = () => {
+        const userTasks = userId === undefined || userId === null
+            ? tasks
+            : tasks.filter(task => task.userId === userId);
 
-        const stats = tasks.reduce((result, task) => {
+        const stats = userTasks.reduce((result, task) => {
 
-            // Count tasks by status
             result.byStatus[task.status] =
                 (result.byStatus[task.status] || 0) + 1;
 
-            // Count tasks by priority
             result.byPriority[task.priority] =
                 (result.byPriority[task.priority] || 0) + 1;
 
-            // Count tasks by subject
             result.bySubject[task.subject] =
                 (result.bySubject[task.subject] || 0) + 1;
 
             return result;
 
         }, {
-            totalTasks: tasks.length,
+            totalTasks: userTasks.length,
             byStatus: {},
             byPriority: {},
             bySubject: {}
@@ -192,8 +207,6 @@ const createDatabase = (initialData = {}) => {
         return stats;
     };
 
-
-    // Return database methods
     return {
         addTask,
         getTask,
