@@ -1,13 +1,6 @@
 
-
-const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-
-const {
-    createUser,
-    findUserByEmail,
-    findUserById
-} = require("../data/userStore");
+const User = require("../models/User");
 
 // Generate JWT token
 const generateToken = (id) => {
@@ -23,7 +16,6 @@ const register = async (req, res, next) => {
     try {
         const { name, email, password } = req.body;
 
-        // Validate required fields
         if (!name || !email || !password) {
             return res.status(400).json({
                 success: false,
@@ -31,7 +23,6 @@ const register = async (req, res, next) => {
             });
         }
 
-        // Check email format
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailRegex.test(email)) {
@@ -41,7 +32,6 @@ const register = async (req, res, next) => {
             });
         }
 
-        // Check password length
         if (password.length < 6) {
             return res.status(400).json({
                 success: false,
@@ -49,8 +39,10 @@ const register = async (req, res, next) => {
             });
         }
 
-        // Check if user already exists
-        const existingUser = findUserByEmail(email);
+        // Check whether the email already exists in MongoDB
+        const existingUser = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
 
         if (existingUser) {
             return res.status(409).json({
@@ -59,42 +51,44 @@ const register = async (req, res, next) => {
             });
         }
 
-        // Hash password
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-        // Create user
-        const user = createUser({
+        // Create user. The User model automatically hashes the password.
+        const user = await User.create({
             name: name.trim(),
-            email: email.trim(),
-            password: hashedPassword
+            email: email.trim().toLowerCase(),
+            password
         });
 
-        // Generate token
-        const token = generateToken(user.id);
+        const token = generateToken(user._id.toString());
 
         return res.status(201).json({
             success: true,
             message: "User registered successfully",
             token,
             user: {
-                id: user.id,
+                id: user._id,
                 name: user.name,
                 email: user.email
             }
         });
 
     } catch (error) {
+        // Handle duplicate email errors
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "User already exists"
+            });
+        }
+
         next(error);
     }
 };
-
 
 // Login an existing user
 const login = async (req, res, next) => {
     try {
         const { email, password } = req.body;
 
-        // Validate required fields
         if (!email || !password) {
             return res.status(400).json({
                 success: false,
@@ -102,8 +96,10 @@ const login = async (req, res, next) => {
             });
         }
 
-        // Find user by email
-        const user = findUserByEmail(email);
+        // Password is excluded by default, so explicitly include it
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        }).select("+password");
 
         if (!user) {
             return res.status(401).json({
@@ -112,11 +108,8 @@ const login = async (req, res, next) => {
             });
         }
 
-        // Compare entered password with hashed password
-        const isPasswordCorrect = await bcrypt.compare(
-            password,
-            user.password
-        );
+        // Compare password using the User model method
+        const isPasswordCorrect = await user.comparePassword(password);
 
         if (!isPasswordCorrect) {
             return res.status(401).json({
@@ -125,15 +118,14 @@ const login = async (req, res, next) => {
             });
         }
 
-        // Generate JWT token
-        const token = generateToken(user.id);
+        const token = generateToken(user._id.toString());
 
         return res.status(200).json({
             success: true,
             message: "Login successful",
             token,
             user: {
-                id: user.id,
+                id: user._id,
                 name: user.name,
                 email: user.email
             }
@@ -144,11 +136,10 @@ const login = async (req, res, next) => {
     }
 };
 
-
 // Get currently authenticated user's details
 const getMe = async (req, res, next) => {
     try {
-        const user = findUserById(req.user.id);
+        const user = await User.findById(req.user.id);
 
         if (!user) {
             return res.status(404).json({
@@ -160,7 +151,7 @@ const getMe = async (req, res, next) => {
         return res.status(200).json({
             success: true,
             user: {
-                id: user.id,
+                id: user._id,
                 name: user.name,
                 email: user.email
             }
@@ -171,11 +162,8 @@ const getMe = async (req, res, next) => {
     }
 };
 
-// Export controller functions
 module.exports = {
     register,
     login,
     getMe
 };
-
-

@@ -1,9 +1,14 @@
-const authRoutes = require("./routes/authRoutes");
-const express = require("express");
-const cors = require("cors");
+
 require("dotenv").config();
 
+const express = require("express");
+const cors = require("cors");
+
+const connectDB = require("./config/database");
+
+const authRoutes = require("./routes/authRoutes");
 const taskRoutes = require("./routes/taskRoutes");
+
 const logger = require("./middleware/logger");
 const errorHandler = require("./middleware/errorHandler");
 
@@ -16,7 +21,6 @@ app.use(express.json());
 // Custom request logger
 app.use(logger);
 
-
 // Health check
 app.get("/api/health", (req, res) => {
     res.status(200).json({
@@ -24,6 +28,7 @@ app.get("/api/health", (req, res) => {
         message: "StudyAI server is running successfully"
     });
 });
+
 // Authentication API routes
 app.use("/api/auth", authRoutes);
 
@@ -38,12 +43,18 @@ app.use((req, res) => {
     });
 });
 
-// Centralized error handler (must be last)
+// Centralized error handler
 app.use(errorHandler);
 
-// Start server
+// Start server only after MongoDB connects
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-    console.log(`StudyAI server running on port ${PORT}`);
-});
+const startServer = async () => {
+    await connectDB();
+
+    app.listen(PORT, () => {
+        console.log(`StudyAI server running on port ${PORT}`);
+    });
+};
+
+startServer();

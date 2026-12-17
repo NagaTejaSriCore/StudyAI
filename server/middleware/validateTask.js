@@ -10,6 +10,8 @@ const validateTask = (req, res, next) => {
     // Title validation
     if (typeof title !== "string" || !title.trim()) {
         errors.push("Task title is required");
+    } else if (title.trim().length > 100) {
+        errors.push("Title cannot exceed 100 characters");
     }
 
     // Subject validation
@@ -18,12 +20,22 @@ const validateTask = (req, res, next) => {
     }
 
     // Status validation
-    if (status !== undefined && !validStatuses.includes(status)) {
+    if (
+        status !== undefined &&
+        !validStatuses.includes(
+            typeof status === "string" ? status.toLowerCase() : status
+        )
+    ) {
         errors.push("Status must be pending, completed, or in-progress");
     }
 
     // Priority validation
-    if (priority !== undefined && !validPriorities.includes(priority)) {
+    if (
+        priority !== undefined &&
+        !validPriorities.includes(
+            typeof priority === "string" ? priority.toLowerCase() : priority
+        )
+    ) {
         errors.push("Priority must be high, medium, or low");
     }
 
@@ -41,6 +53,15 @@ const validateTask = (req, res, next) => {
             success: false,
             errors
         });
+    }
+
+    // Normalize values before saving
+    if (typeof status === "string") {
+        req.body.status = status.toLowerCase();
+    }
+
+    if (typeof priority === "string") {
+        req.body.priority = priority.toLowerCase();
     }
 
     next();
