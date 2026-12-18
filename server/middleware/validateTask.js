@@ -1,4 +1,6 @@
 
+const mongoose = require("mongoose");
+
 const validStatuses = ["pending", "completed", "in-progress"];
 const validPriorities = ["high", "medium", "low"];
 
@@ -14,9 +16,13 @@ const validateTask = (req, res, next) => {
         errors.push("Title cannot exceed 100 characters");
     }
 
-    // Subject validation
-    if (typeof subject !== "string" || !subject.trim()) {
-        errors.push("Task subject is required");
+    // Subject ObjectId validation
+    if (
+        typeof subject !== "string" ||
+        !mongoose.Types.ObjectId.isValid(subject) ||
+        !/^[0-9a-fA-F]{24}$/.test(subject)
+    ) {
+        errors.push("A valid subject ID is required");
     }
 
     // Status validation

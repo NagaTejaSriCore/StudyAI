@@ -3,8 +3,10 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const subjectRoutes = require("./routes/subjectRoutes");
 
 const connectDB = require("./config/database");
+const statsRoutes = require("./routes/statsRoutes");
 
 const authRoutes = require("./routes/authRoutes");
 const taskRoutes = require("./routes/taskRoutes");
@@ -28,7 +30,8 @@ app.get("/api/health", (req, res) => {
         message: "StudyAI server is running successfully"
     });
 });
-
+app.use("/api/subjects", subjectRoutes);
+app.use("/api/stats", statsRoutes);
 // Authentication API routes
 app.use("/api/auth", authRoutes);
 

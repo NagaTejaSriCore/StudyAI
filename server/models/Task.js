@@ -11,9 +11,9 @@ const taskSchema = new mongoose.Schema(
         },
 
         subject: {
-            type: String,
-            required: [true, "Subject is required"],
-            trim: true
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Subject",
+            required: [true, "Subject is required"]
         },
 
         status: {
