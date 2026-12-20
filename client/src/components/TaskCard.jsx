@@ -5,19 +5,21 @@ import EditTaskForm from "./EditTaskForm";
 
 function TaskCard({ task, onUpdateTask }) {
   const [isEditing, setIsEditing] = useState(false);
+  const [savingStatus, setSavingStatus] = useState(false);
+  const [error, setError] = useState("");
 
   const priorityColor = {
-    High: "red",
-    Medium: "orange",
-    Low: "green",
+    high: "red",
+    medium: "orange",
+    low: "green",
   };
 
   if (isEditing) {
     return (
       <EditTaskForm
         task={task}
-        onUpdateTask={(updatedTask) => {
-          onUpdateTask(updatedTask);
+        onUpdateTask={async (updatedTask) => {
+          await onUpdateTask(updatedTask);
           setIsEditing(false);
         }}
         onCancel={() => setIsEditing(false)}
@@ -25,16 +27,40 @@ function TaskCard({ task, onUpdateTask }) {
     );
   }
 
+  async function handleStatusChange(e) {
+    const newStatus = e.target.value;
+
+    setSavingStatus(true);
+    setError("");
+
+    try {
+      await onUpdateTask({
+        ...task,
+        status: newStatus,
+      });
+    } catch (err) {
+      setError(err.message || "Unable to update status");
+    } finally {
+      setSavingStatus(false);
+    }
+  }
+
   return (
     <div className="task-card">
       <h3>{task.title}</h3>
 
-      <p>Subject: {task.subject}</p>
+      <p>
+        Subject:{" "}
+        {typeof task.subject === "object"
+          ? task.subject?.name
+          : task.subject}
+      </p>
 
       <span
         className="priority-badge"
         style={{
-          backgroundColor: priorityColor[task.priority],
+          backgroundColor:
+            priorityColor[task.priority] || "gray",
         }}
       >
         {task.priority} Priority
@@ -44,25 +70,25 @@ function TaskCard({ task, onUpdateTask }) {
 
       <select
         value={task.status}
-        onChange={(e) =>
-          onUpdateTask({
-            ...task,
-            status: e.target.value,
-          })
-        }
+        onChange={handleStatusChange}
+        disabled={savingStatus}
       >
-        <option value="Pending">Pending</option>
-        <option value="In-Progress">In-Progress</option>
-        <option value="Completed">Completed</option>
+        <option value="pending">Pending</option>
+        <option value="in-progress">In Progress</option>
+        <option value="completed">Completed</option>
       </select>
 
       <button onClick={() => setIsEditing(true)}>
         Edit Task
       </button>
 
-      <Link to={`/tasks/${task.id}`}>
+      <Link to={`/tasks/${task.id || task._id}`}>
         View Details
       </Link>
+
+      {error && (
+        <p className="error-message">{error}</p>
+      )}
     </div>
   );
 }

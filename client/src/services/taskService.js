@@ -1,79 +1,85 @@
 
-const TASKS_KEY = "tasks";
+import { apiClient } from "./api";
 
-// Simulate API response delay
-function delay(ms = 500) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+// Convert backend task data into a consistent frontend format.
+function normalizeTask(task) {
+  const subject = task.subject;
 
-// Read tasks from localStorage
-function readTasks() {
-  try {
-    return JSON.parse(localStorage.getItem(TASKS_KEY)) || [];
-  } catch {
-    return [];
-  }
-}
-
-// Save tasks to localStorage
-function saveTasks(tasks) {
-  localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
-}
-
-// Get all tasks
-export async function getTasks() {
-  await delay();
-
-  return readTasks();
-}
-
-// Create a new task
-export async function createTask(data) {
-  await delay();
-
-  const tasks = readTasks();
-
-  const newTask = {
-    ...data,
-    id: data.id || Date.now().toString(),
+  return {
+    ...task,
+    id: task._id || task.id,
+    _id: task._id || task.id,
+    subjectId:
+      typeof subject === "object" && subject !== null
+        ? subject._id
+        : subject,
+    subject:
+      typeof subject === "object" && subject !== null
+        ? subject.name
+        : subject,
+    status: (task.status || "pending").toLowerCase(),
+    priority: (task.priority || "medium").toLowerCase(),
   };
-
-  tasks.push(newTask);
-  saveTasks(tasks);
-
-  return newTask;
 }
 
-// Update an existing task
+// Get all tasks belonging to the logged-in user.
+export async function getTasks() {
+  const response = await apiClient("/tasks");
+
+  return (response.data || []).map(normalizeTask);
+}
+
+// Create a task in MongoDB.
+export async function createTask(data) {
+  const response = await apiClient("/tasks", {
+    method: "POST",
+    body: {
+      title: data.title,
+      subject: data.subjectId || data.subject,
+      priority: (data.priority || "medium").toLowerCase(),
+      status: (data.status || "pending").toLowerCase(),
+      dueDate: data.dueDate || null,
+    },
+  });
+
+  return normalizeTask(response.data);
+}
+
+// Update a task in MongoDB.
 export async function updateTask(id, data) {
-  await delay();
+  const updates = {};
 
-  const tasks = readTasks();
+  if (data.title !== undefined) {
+    updates.title = data.title;
+  }
 
-  const updatedTasks = tasks.map((task) =>
-    String(task.id) === String(id)
-      ? { ...task, ...data }
-      : task
-  );
+  if (data.subjectId !== undefined || data.subject !== undefined) {
+    updates.subject = data.subjectId || data.subject;
+  }
 
-  saveTasks(updatedTasks);
+  if (data.status !== undefined) {
+    updates.status = data.status.toLowerCase();
+  }
 
-  return updatedTasks.find(
-    (task) => String(task.id) === String(id)
-  );
+  if (data.priority !== undefined) {
+    updates.priority = data.priority.toLowerCase();
+  }
+
+  if (data.dueDate !== undefined) {
+    updates.dueDate = data.dueDate;
+  }
+
+  const response = await apiClient(`/tasks/${id}`, {
+    method: "PUT",
+    body: updates,
+  });
+
+  return normalizeTask(response.data);
 }
 
-// Delete a task
+// Delete a task from MongoDB.
 export async function deleteTask(id) {
-  await delay();
-
-  const tasks = readTasks();
-
-  const updatedTasks = tasks.filter(
-    (task) => String(task.id) !== String(id)
-  );
-
-  saveTasks(updatedTasks);
-
-  return { success: true };
+  return apiClient(`/tasks/${id}`, {
+    method: "DELETE",
+  });
 }

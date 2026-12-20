@@ -1,36 +1,23 @@
-
 function StatsBar({ tasks }) {
   const totalTasks = tasks.length;
 
   const pendingTasks = tasks.filter(
-    (task) => task.status === "Pending"
+    (task) => task.status === "pending"
   ).length;
 
   const inProgressTasks = tasks.filter(
-    (task) => task.status === "In-Progress"
+    (task) => task.status === "in-progress"
   ).length;
 
   const completedTasks = tasks.filter(
-    (task) => task.status === "Completed"
+    (task) => task.status === "completed"
   ).length;
 
   const stats = [
-    {
-      label: "Total Tasks",
-      count: totalTasks,
-    },
-    {
-      label: "Pending",
-      count: pendingTasks,
-    },
-    {
-      label: "In Progress",
-      count: inProgressTasks,
-    },
-    {
-      label: "Completed",
-      count: completedTasks,
-    },
+    { label: "Total Tasks", count: totalTasks },
+    { label: "Pending", count: pendingTasks },
+    { label: "In Progress", count: inProgressTasks },
+    { label: "Completed", count: completedTasks },
   ];
 
   return (
