@@ -1,23 +1,23 @@
 
 function FilterTabs({ activeFilter, onFilterChange }) {
   const filters = [
-    "All",
-    "Pending",
-    "In-Progress",
-    "Completed",
+    { label: "All", value: "All" },
+    { label: "Pending", value: "pending" },
+    { label: "In-Progress", value: "in-progress" },
+    { label: "Completed", value: "completed" },
   ];
 
   return (
     <div className="filter-tabs">
-      {filters.map((filter) => (
+      {filters.map((item) => (
         <button
-          key={filter}
-          onClick={() => onFilterChange(filter)}
+          key={item.value}
+          onClick={() => onFilterChange(item.value)}
           className={
-            activeFilter === filter ? "active-filter" : ""
+            activeFilter === item.value ? "active-filter" : ""
           }
         >
-          {filter}
+          {item.label}
         </button>
       ))}
     </div>

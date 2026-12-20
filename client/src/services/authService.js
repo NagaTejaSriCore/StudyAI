@@ -1,61 +1,51 @@
 
-const USER_KEY = "studyai-user";
+import { apiClient } from "./api";
 
-// Simulate API delay
-function delay(ms = 500) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-// Login user
-export async function loginUser(email, password) {
-  await delay();
-
-  if (!email || !password) {
-    throw new Error("Email and password are required");
-  }
-
-  const user = {
-    name: email.split("@")[0],
-    email,
-  };
-
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
-
-  return user;
-}
-
-// Register user
+// Register a new user
 export async function registerUser(name, email, password) {
-  await delay();
+    const data = await apiClient("/auth/register", {
+        method: "POST",
+        body: { name, email, password }
+    });
 
-  if (!name || !email || !password) {
-    throw new Error("All fields are required");
-  }
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("studyai-user", JSON.stringify(data.user));
 
-  const user = {
-    name,
-    email,
-  };
+    return data.user;
+}
 
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
+// Login an existing user
+export async function loginUser(email, password) {
+    const data = await apiClient("/auth/login", {
+        method: "POST",
+        body: { email, password }
+    });
 
-  return user;
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("studyai-user", JSON.stringify(data.user));
+
+    return data.user;
 }
 
 // Logout user
-export async function logoutUser() {
-  await delay();
-
-  localStorage.removeItem(USER_KEY);
-
-  return { success: true };
+export function logoutUser() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("studyai-user");
 }
 
-// Get currently logged-in user
+// Get currently logged-in user from backend
 export async function getCurrentUser() {
-  await delay();
+    const token = localStorage.getItem("token");
 
-  const user = localStorage.getItem(USER_KEY);
+    if (!token) {
+        return null;
+    }
 
-  return user ? JSON.parse(user) : null;
+    const data = await apiClient("/auth/me", {
+        method: "GET"
+    });
+
+    localStorage.setItem("studyai-user", JSON.stringify(data.user));
+
+    return data.user;
 }

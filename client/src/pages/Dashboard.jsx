@@ -5,9 +5,6 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useTasks } from "../context/TaskContext";
 
-import { getTasks } from "../services/taskService";
-import useFetch from "../hooks/useFetch";
-
 import AddTaskForm from "../components/AddTaskForm";
 import TaskList from "../components/TaskList";
 import SearchBar from "../components/SearchBar";
@@ -21,45 +18,41 @@ function Dashboard() {
   const { user, logout } = useAuth();
 
   const {
+    tasks,
     addTask,
     updateTask,
     filter,
     setFilter,
-  } = useTasks();
-
-  const {
-    data: fetchedTasks,
     loading,
     error,
-    refetch,
-  } = useFetch(getTasks);
+    refreshTasks,
+  } = useTasks();
 
   const [searchQuery, setSearchQuery] = useState("");
 
-  const tasks = fetchedTasks || [];
-
-  // Add a new task
-  function handleAddTask(newTask) {
-    addTask(newTask);
-    refetch();
+  async function handleAddTask(newTask) {
+    await addTask(newTask);
   }
 
-  // Update an existing task
-  function handleUpdateTask(updatedTask) {
-    updateTask(updatedTask);
-    refetch();
+  async function handleUpdateTask(updatedTask) {
+    await updateTask(updatedTask);
   }
 
-  // Apply search and filter
   const filteredTasks = tasks.filter((task) => {
     const matchesFilter =
-      filter === "All" || task.status === filter;
+      filter === "All" ||
+      task.status === filter.toLowerCase();
+
+    const subjectName =
+      typeof task.subject === "object"
+        ? task.subject?.name || ""
+        : task.subject || "";
 
     const matchesSearch =
       (task.title || "")
         .toLowerCase()
         .includes(searchQuery.toLowerCase()) ||
-      (task.subject || "")
+      subjectName
         .toLowerCase()
         .includes(searchQuery.toLowerCase());
 
@@ -92,7 +85,7 @@ function Dashboard() {
       ) : error ? (
         <ErrorMessage
           message={error}
-          onRetry={refetch}
+          onRetry={refreshTasks}
         />
       ) : tasks.length === 0 ? (
         <EmptyState />

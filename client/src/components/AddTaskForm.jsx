@@ -1,11 +1,62 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { apiClient } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
 function AddTaskForm({ onAddTask }) {
+  const { user } = useAuth();
+
   const [title, setTitle] = useState("");
-  const [subject, setSubject] = useState("");
-  const [priority, setPriority] = useState("Medium");
+  const [subjectId, setSubjectId] = useState("");
+  const [priority, setPriority] = useState("medium");
+  const [subjects, setSubjects] = useState([]);
+  const [loadingSubjects, setLoadingSubjects] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState("");
+
+  const userKey = user?._id || user?.id || user?.email || null;
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadSubjects() {
+      if (!userKey) {
+        setSubjects([]);
+        setSubjectId("");
+        setLoadingSubjects(false);
+        return;
+      }
+
+      setLoadingSubjects(true);
+
+      try {
+        const response = await apiClient("/subjects");
+
+        if (isMounted) {
+          const userSubjects = response.data || [];
+          setSubjects(userSubjects);
+          setSubjectId(userSubjects[0]?._id || "");
+        }
+      } catch (error) {
+        if (isMounted) {
+          setFormError(error.message || "Unable to load subjects");
+        }
+      } finally {
+        if (isMounted) {
+          setLoadingSubjects(false);
+        }
+      }
+    }
+
+    setSubjects([]);
+    setSubjectId("");
+    loadSubjects();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [userKey]);
 
   function validateForm() {
     const newErrors = {};
@@ -16,8 +67,8 @@ function AddTaskForm({ onAddTask }) {
       newErrors.title = "Title cannot exceed 100 characters";
     }
 
-    if (!subject.trim()) {
-      newErrors.subject = "Subject is required";
+    if (!subjectId) {
+      newErrors.subject = "Please select a subject";
     }
 
     setErrors(newErrors);
@@ -25,27 +76,34 @@ function AddTaskForm({ onAddTask }) {
     return Object.keys(newErrors).length === 0;
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (!validateForm()) {
       return;
     }
 
-    const newTask = {
-      id: Date.now(),
-      title: title.trim(),
-      subject: subject.trim(),
-      priority: priority,
-      status: "Pending",
-    };
+    setSubmitting(true);
+    setFormError("");
 
-    onAddTask(newTask);
+    try {
+      const newTask = {
+        title: title.trim(),
+        subjectId,
+        priority,
+        status: "pending",
+      };
 
-    setTitle("");
-    setSubject("");
-    setPriority("Medium");
-    setErrors({});
+      await onAddTask(newTask);
+
+      setTitle("");
+      setPriority("medium");
+      setErrors({});
+    } catch (error) {
+      setFormError(error.message || "Unable to create task");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -57,13 +115,10 @@ function AddTaskForm({ onAddTask }) {
           type="text"
           placeholder="Enter task title"
           value={title}
-          maxLength={101}
+          maxLength={100}
           onChange={(e) => {
             setTitle(e.target.value);
-            setErrors((prev) => ({
-              ...prev,
-              title: "",
-            }));
+            setErrors((prev) => ({ ...prev, title: "" }));
           }}
         />
 
@@ -73,21 +128,33 @@ function AddTaskForm({ onAddTask }) {
       </div>
 
       <div>
-        <input
-          type="text"
-          placeholder="Enter subject"
-          value={subject}
+        <select
+          value={subjectId}
+          disabled={loadingSubjects || subjects.length === 0}
           onChange={(e) => {
-            setSubject(e.target.value);
-            setErrors((prev) => ({
-              ...prev,
-              subject: "",
-            }));
+            setSubjectId(e.target.value);
+            setErrors((prev) => ({ ...prev, subject: "" }));
           }}
-        />
+        >
+          <option value="">
+            {loadingSubjects ? "Loading subjects..." : "Select subject"}
+          </option>
+
+          {subjects.map((subject) => (
+            <option key={subject._id} value={subject._id}>
+              {subject.name}
+            </option>
+          ))}
+        </select>
 
         {errors.subject && (
           <p className="error-message">{errors.subject}</p>
+        )}
+
+        {!loadingSubjects && subjects.length === 0 && (
+          <p className="error-message">
+            No subjects found. Please create a subject first.
+          </p>
         )}
       </div>
 
@@ -95,12 +162,21 @@ function AddTaskForm({ onAddTask }) {
         value={priority}
         onChange={(e) => setPriority(e.target.value)}
       >
-        <option value="High">High</option>
-        <option value="Medium">Medium</option>
-        <option value="Low">Low</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
       </select>
 
-      <button type="submit">Add Task</button>
+      {formError && (
+        <p className="error-message">{formError}</p>
+      )}
+
+      <button
+        type="submit"
+        disabled={submitting || loadingSubjects || subjects.length === 0}
+      >
+        {submitting ? "Adding..." : "Add Task"}
+      </button>
     </form>
   );
 }

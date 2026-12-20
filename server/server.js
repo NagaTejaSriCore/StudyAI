@@ -17,7 +17,14 @@ const errorHandler = require("./middleware/errorHandler");
 const app = express();
 
 // Built-in middleware
-app.use(cors());
+// CORS configuration
+app.use(cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
+// Built-in middleware
 app.use(express.json());
 
 // Custom request logger
